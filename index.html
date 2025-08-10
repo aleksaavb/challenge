@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>7-дневный челлендж супергероини</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  body { font-family:'Inter',sans-serif; background-color:#f5f5f4; color:#292524 }
+  .accent-bg{background-color:#2463eb}
+  .accent-text{color:#2463eb}
+  .active-tab{background-color:#2463eb;color:#fff;font-weight:600}
+  .inactive-tab{background-color:#e7e5e4;color:#57534e}
+  .day-card{transition:opacity .5s ease-in-out,transform .5s ease-in-out}
+  .hidden-day{opacity:0;transform:scale(.95);height:0;overflow:hidden;pointer-events:none;position:absolute}
+  .visible-day{opacity:1;transform:scale(1);position:static}
+  .progress-step{transition:all .3s ease;width:40px;height:40px;flex-shrink:0}
+  .progress-step-active{background-color:#2463eb!important;color:white!important}
+  .progress-step-inactive{background-color:#d6d3d1!important;color:#57534e!important}
+  .progress-step-incomplete{background-color:#fca5a5!important;color:white!important}
+  .checklist-progress-bar-background{background-color:#e7e5e4}
+  .checklist-progress-bar-fill{background-color:#2463eb;transition:width .5s ease-in-out}
+  .task-checkbox:checked+label{text-decoration:line-through;color:#a8a29e}
+  .task-card-accent{border-left-color:#2463eb}
+  .finish-challenge-btn{background-color:#2463eb;transition:background-color .3s ease}
+  .finish-challenge-btn:disabled {background-color:#d6d3d1;cursor:not-allowed;}
+  .finish-challenge-btn:hover:not(:disabled){background-color:#1e56c5}
+</style>
+</head>
+<body>
+<div id="main-challenge-container" class="max-w-4xl mx-auto p-4 sm:p-6 md:p-8">
+<header class="text-center mb-12">
+  <h1 class="text-4xl md:text-5xl font-bold accent-text mb-2">«7-дневный челлендж супергероини»</h1>
+  <p class="text-lg text-stone-600">Поздравляю с первым шагом на пути к новой, более энергичной жизни!</p>
+</header>
+<section id="challenge" class="mb-12">
+  <div id="progress-bar" class="flex items-center justify-between mb-8" style="gap:.25rem;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;"></div>
+  <div class="bg-white rounded-2xl shadow-sm p-4 sm:p-6">
+    <div id="day-tabs" class="flex flex-wrap gap-2 mb-6 justify-center"></div>
+    <div id="days-content" class="relative"></div>
+  </div>
+</section>
+</div>
+<!-- Финальный экран -->
+<div id="final-screen" class="hidden bg-white bg-opacity-80 fixed inset-0 z-50 overflow-y-auto" style="backdrop-filter: blur(5px);">
+  <section class="bg-white p-6 md:p-10 rounded-2xl shadow-xl max-w-4xl mx-auto my-8 w-full text-center space-y-6">
+    <h2 class="text-3xl md:text-4xl font-bold accent-text mb-4">Поздравляю, Супергероиня!</h2>
+    <p class="text-gray-700 text-lg mb-6">Ты сделала это! Ты успешно прошла 7-дневный челлендж и выполнила все миссии.</p>
+    <p class="text-gray-700 text-lg font-bold mb-6">Это не финал, а только начало!</p>
+    <p class="text-gray-700">Чтобы оставаться на волне энергии, присоединяйся к нашему сообществу.</p>
+    <a href="https://t.me/content_avb" target="_blank" rel="noopener"
+       class="px-8 py-4 accent-bg text-white font-bold text-lg rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 inline-block">
+       Присоединиться
+    </a>
+  </section>
+</div>
+
+<script>
+/* ==== ВАШИ ДАННЫЕ challengeData ==== */
+const challengeData = [
+  {
+    mission: "Активация",
+    goal: "Запустить тело и разум, пробудив их от спячки.",
+    intro:
+      "Сегодня твоя задача — дать своему организму мощный, но приятный толчок. Мы начнём с простых, но очень эффективных действий, которые помогут тебе выйти из режима «автопилота» и почувствовать себя живой.",
+    tasks: [
+      {
+        title: "Контрастный душ",
+        description:
+          "С утра прими контрастный душ. Переключай воду с горячей на холодную 3-5 раз, уделяя каждой температуре по 30 секунд. Заверши процедуру холодной водой.",
+        why:
+          "Контрастный душ мгновенно сужает и расширяет сосуды, улучшает кровообращение и стимулирует нервную систему. Это лучший способ быстро взбодриться и прогнать остатки сна.",
+      },
+      {
+        title: "5 минут движения",
+        description:
+          "Сразу после душа сделай 5-минутную зарядку. Это может быть что угодно: 20 приседаний или отжиманий, Йога, Танцы и т.д.",
+        why:
+          "Короткая, но интенсивная физическая активность повышает пульс и выработку эндорфинов — гормонов радости. Ты почувствуешь, как тело просыпается, а настроение улучшается.",
+      },
+      {
+        title: "Стакан воды",
+        description:
+          "В течение первого часа после пробуждения выпей стакан чистой воды.",
+        why:
+          "За ночь организм обезвоживается. Вода запускает метаболизм и помогает всем внутренним органам начать работать. Ты даёшь своему телу необходимое топливо для нового дня.",
+      },
+    ],
+    quote:
+      "«Начни делать необходимое, затем возможное, и внезапно ты обнаружишь, что делаешь невозможное». – Франциск Ассизский",
+    affirmation:
+      "«Моё тело наполнено энергией, а разум — ясностью. Сегодня я готова к новым победам».",
+  },
+  {
+    mission: "Топливо",
+    goal:
+      "Обеспечить тело качественным «топливом», которое даст энергию на весь день, а не на час.",
+    intro:
+      "Сегодня мы сфокусируемся на том, что ты ешь и пьёшь. Качество пищи напрямую влияет на твоё самочувствие, настроение и уровень энергии. Завтрак супергероини должен быть мощным и питательным.",
+    tasks: [
+      {
+        title: "Завтрак чемпионки",
+        description:
+          "Приготовь на завтрак что-то, что содержит белок и сложные углеводы. Откажись от сахара и быстрых углеводов (сладкие хлопья, выпечка).",
+        why:
+          "Сложные углеводы (цельные злаки) обеспечивают долгую и стабильную энергию, а белок помогает сохранить чувство сытости и избежать резких скачков сахара в крови, которые вызывают усталость.",
+      },
+      {
+        title: "Питьевой режим",
+        description:
+          "В течение дня выпей минимум 1,5 литра чистой воды. Держи бутылку с водой на рабочем столе или всегда носи с собой.",
+        why:
+          "Обезвоживание - одна из самых распространённых причин усталости и головной боли. Регулярное потребление воды помогает поддерживать метаболизм и все жизненные процессы в организме на должном уровне.",
+      },
+      {
+        title: "Овощной перекус",
+        description:
+          "Если почувствуешь голод между приёмами пищи, перекуси свежими овощами или фруктами. Например, яблоком, морковными палочками или огурцом.",
+        why:
+          "Свежие продукты богаты витаминами и клетчаткой, которые заряжают энергией, не перегружая пищеварительную систему. Это гораздо полезнее, чем шоколадный батончик, который даст лишь кратковременный всплеск, за которым последует упадок сил.",
+      },
+    ],
+    quote:
+      "«Еда — это не просто калории, это информация. Она говорит твоим клеткам, что им делать». — Марк Хайман",
+    affirmation:
+      "«Я выбираю пищу, которая даёт мне силу, здоровье и энергию. Мой организм — мой самый ценный ресурс».",
+  },
+  {
+    mission: "Очищение",
+    goal: "Избавиться от всего, что забирает твою энергию, как снаружи, так и внутри.",
+    intro:
+      "Сегодня мы займёмся «генеральной уборкой». Зачастую наш мозг перегружен информацией, а пространство вокруг — лишними вещами. И то, и другое создаёт фоновый шум, который незаметно, но постоянно истощает.",
+    tasks: [
+      {
+        title: "10 минут тишины",
+        description:
+          "Удели 10 минут своего дня, чтобы побыть в полной тишине. Сядь в удобное место, закрой глаза и просто прислушайся к своему дыханию. Если мысли будут приходить, не цепляйся за них, а просто наблюдай, как они уходят.",
+        why:
+          "Короткая медитация снижает уровень кортизола (гормона стресса) и успокаивает нервную систему. Это помогает «перезагрузить» мозг, повысить концентрацию и вернуть внутреннее спокойствие.",
+      },
+      {
+        title: "Цифровой детокс",
+        description:
+          "Отпишись от 5 ненужных каналов или аккаунтов в социальных сетях, которые не приносят тебе пользы, а лишь вызывают тревогу или зависть. Скрой уведомления на телефоне от одного приложения, которое постоянно отвлекает.",
+        why:
+          "Информационный шум и постоянные уведомления — мощный «похититель» энергии. Уменьшая их количество, ты освобождаешь свой мозг от лишней нагрузки и возвращаешь себе контроль над своим вниманием.",
+      },
+      {
+        title: "Навести порядок",
+        description:
+          "Наведи порядок в одном небольшом пространстве: это может быть рабочий стол, полка в шкафу или папка с документами на компьютере. Выброси или удали всё лишнее.",
+        why:
+          "Порядок вокруг создаёт порядок в голове. Когда пространство организовано, ты чувствуешь себя более собранной и спокойной.",
+      },
+    ],
+    quote:
+      "«Чтобы обрести новое, нужно освободить место от старого». — Луиза Хей",
+    affirmation:
+      "«Я освобождаю своё пространство и свой разум от всего лишнего. Моя энергия — мой самый ценный ресурс».",
+  },
+  {
+    mission: "Фокус",
+    goal: "Научиться направлять свою энергию на самое важное, чтобы достичь видимых результатов.",
+    intro:
+      "Теперь, когда ты очистила своё тело, разум и пространство, пришло время использовать эту освобождённую энергию с умом. Сегодня мы сфокусируемся на одном ключевом деле, которое принесёт тебе наибольшую пользу.",
+    tasks: [
+      {
+        title: "«Задача дня»",
+        description:
+          "Утром, до того как приступишь к другим делам, выдели одну самую важную задачу, которую ты должна выполнить сегодня. Это может быть что-то, что ты давно откладывала, или самое сложное в твоём списке.",
+        why:
+          "Завершение одной важной задачи с утра создаёт мощный импульс. Ты начинаешь день с победы, что даёт тебе заряд мотивации и уверенности на всё оставшееся время.",
+      },
+      {
+        title: "30 минут без отвлечений",
+        description:
+          "Выдели 30 минут, чтобы полностью погрузиться в выполнение этой «Задачи дня». Отключи все уведомления, закрой лишние вкладки в браузере и не отвлекайся ни на что другое.",
+        why:
+          "Мозг работает гораздо эффективнее, когда он не переключается между задачами. Сосредоточенная работа позволяет сделать больше и качественнее, чем несколько часов с постоянными отвлечениями.",
+      },
+      {
+        title: "Зафиксируй успех",
+        description:
+          "В конце дня, после выполнения задачи, запиши в блокнот или заметки на телефоне, что именно ты сделала. Отметь, какие эмоции ты испытала, когда закончила.",
+        why:
+          "Фиксация успеха помогает мозгу закрепить положительный опыт и формирует привычку доводить дела до конца. Ты видишь реальный прогресс, а не просто тратишь время.",
+      },
+    ],
+    quote:
+      "«Ум, сосредоточенный на цели, подобен лучу лазера». — Брюс Ли",
+    affirmation:
+      "«Моя энергия сфокусирована на главном. Я легко и эффективно достигаю своих целей».",
+  },
+  {
+    mission: "Восстановление",
+    goal:
+      "Дать телу и разуму отдохнуть и восстановиться, чтобы завтра ты была полна сил.",
+    intro:
+      "Энергия не бесконечна, и чтобы быть эффективной на длинной дистанции, её нужно регулярно восполнять. Сегодня мы сфокусируемся на тех простых вещах, которые позволяют нам «перезарядить батарейки» и снять напряжение.",
+    tasks: [
+      {
+        title: "15 минут на хобби",
+        description:
+          "Найди 15 минут, чтобы заняться тем, что приносит тебе удовольствие: почитай, повяжи, поиграй на гитаре, послушай любимую музыку. Отложи все дела и просто наслаждайся моментом.",
+        why:
+          "Увлечения — это естественный способ справиться со стрессом и эмоциональной нагрузкой. Они помогают тебе отвлечься от повседневных забот и наполняют позитивными эмоциями.",
+      },
+      {
+        title: "Растяжка перед сном",
+        description:
+          "За 30 минут до сна сделай лёгкую растяжку. Это может быть 5-10 простых упражнений, которые помогут расслабить мышцы и снять напряжение после долгого дня.",
+        why:
+          "Растяжка улучшает кровообращение, снимает мышечные зажимы и готовит тело ко сну. Ты почувствуешь, как уходит физическая усталость, и сон станет более глубоким и качественным.",
+      },
+      {
+        title: "Поблагодари себя",
+        description:
+          "Перед сном запиши три вещи, за которые ты сегодня себя благодаришь. Это могут быть даже самые маленькие достижения: «сделала зарядку», «улыбнулась незнакомцу» и т.д.",
+        why:
+          "Практика благодарности помогает сфокусироваться на позитивных моментах и формирует позитивное мышление. Это мощный инструмент для повышения самооценки и общего ощущения счастья.",
+      },
+    ],
+    quote:
+      "«Отдых — это не бездействие, это восстановление». — Брайан Трейси",
+    affirmation:
+      "«Я даю себе право на отдых и восстановление. Я слушаю своё тело и забочусь о своём благополучии».",
+  },
+  {
+    mission: "Творчество",
+    goal:
+      "Раскрыть свой творческий потенциал, чтобы добавить в жизнь красок и новых идей.",
+    intro:
+      "Творчество — это не только рисование или написание стихов. Это умение находить нестандартные решения, видеть красоту в обыденных вещах и создавать что-то новое. Сегодня мы разбудим твою внутреннюю Музу.",
+    tasks: [
+      {
+        title: "Творческий завтрак",
+        description:
+          "Приготовь что-то необычное на завтрак или ужин. Попробуй новый рецепт, экспериментируй со специями и подачей. Сделай из еды искусство!",
+        why:
+          "Кулинария — это отличный способ проявить творчество. Ты учишься экспериментировать, сочетать вкусы и текстуры, а также получаешь вкусный результат, который радует не только тебя, но и твоих близких.",
+      },
+      {
+        title: "30 минут на творчество",
+        description:
+          "Выдели 30 минут, чтобы заняться творчеством: нарисуй рисунок, сделай коллаж, напиши короткий рассказ или придумай дизайн для своего будущего проекта. Не думай о результате, просто наслаждайся процессом.",
+        why:
+          "Творчество помогает снять стресс, развивает воображение и учит находить нестандартные решения. Это как медитация для мозга, которая позволяет ему отдохнуть и набраться сил.",
+      },
+      {
+        title: "Новый маршрут",
+        description:
+          "Пройдись по новому маршруту до работы или до магазина. Обращай внимание на детали: архитектуру зданий, цвет листьев, лица людей. Найди в привычном что-то новое.",
+        why:
+          "Смена привычного маршрута помогает выйти из «режима автопилота» и пробудить твой внутренний наблюдатель. Ты начинаешь замечать красоту вокруг, а это — мощный источник вдохновения и радости.",
+      },
+    ],
+    quote:
+      "«Творчество — это всего лишь соединение вещей. Когда вы спрашиваете у творческих людей, как они что-то сделали, они чувствуют себя немного виноватыми, потому что на самом деле они ничего не сделали, они просто увидели это». — Стив Джобс",
+    affirmation:
+      "«Мой разум — это бесконечный источник идей. Я легко и с удовольствием создаю что-то новое».",
+  },
+  {
+    mission: "Сила",
+    goal: "Обрести уверенность в себе, вспомнив о своих сильных сторонах и достижениях.",
+    intro:
+      "Сегодня мы закрепим все, что ты сделала за эти дни, и напомним себе, какая ты на самом деле сильная. Уверенность в себе — это не что-то, что даётся с рождения. Это мышца, которую нужно постоянно тренировать. Пора приступить к делу!",
+    tasks: [
+      {
+        title: "Список побед",
+        description:
+          "Вспомни свои главные достижения за последнюю неделю, месяц или даже год. Запиши их в блокнот. Это могут быть как большие победы (закрыла проект), так и маленькие (вошла в спортзал).",
+        why:
+          "Список побед — это мощное напоминание о том, на что ты способна. Когда ты видишь свои достижения, ты понимаешь, что можешь больше, чем думаешь. Это мгновенно повышает самооценку и уверенность в себе.",
+      },
+      {
+        title: "Похвали себя",
+        description:
+          "Встань перед зеркалом и скажи себе 5 комплиментов. Это может быть что угодно, от «у меня красивые глаза» до «я сегодня молодец, что не отложила зарядку на потом». Говори искренне и с улыбкой.",
+        why:
+          "Позитивный разговор с самим собой — это мощный инструмент для формирования уверенности. Чем чаще ты будешь хвалить себя, тем сильнее будет твоя вера в собственные силы.",
+      },
+      {
+        title: "Отметь прогресс",
+        description:
+          "Пройдись по всем заданиям этого челленджа. Отметь, что тебе давалось легко, а где пришлось приложить усилия. Подумай, что ты узнала о себе за эти дни, что получилось, а что не очень.",
+        why:
+          "Рефлексия — это ключ к росту. Когда ты анализируешь свой прогресс, ты понимаешь, какие привычки тебе нужны, а какие — нет. Это позволяет тебе двигаться вперёд более осознанно и эффективно.",
+      },
+    ],
+    quote:
+      "«Уверенность в себе — это не результат успеха. Успех — это результат уверенности в себе». — Малкольм Форбс",
+    affirmation:
+      "«Я сильная, я способная, и я верю в себя. Каждый день я становлюсь всё лучше и лучше».",
+  },
+];
+
+document.addEventListener("DOMContentLoaded",()=>{
+ const tabsContainer=document.getElementById("day-tabs"),
+       contentContainer=document.getElementById("days-content"),
+       progressBarContainer=document.getElementById("progress-bar"),
+       mainChallengeContainer=document.getElementById("main-challenge-container"),
+       finalScreen=document.getElementById("final-screen");
+
+ const finishButton=document.createElement("button");
+ finishButton.className="finish-challenge-btn px-4 py-2 rounded-lg text-sm sm:text-base font-bold text-white cursor-not-allowed opacity-50";
+ finishButton.textContent="Завершить челлендж";
+ finishButton.disabled=true;
+
+ const saveProgress=(d,t,v)=>{
+   const p=JSON.parse(localStorage.getItem("challengeProgress"))||{};
+   if(!p[d])p[d]={};
+   p[d][t]=v;
+   localStorage.setItem("challengeProgress",JSON.stringify(p));
+ };
+ const saveReflection=(d,text)=>{
+   const r=JSON.parse(localStorage.getItem("challengeReflections"))||{};
+   r[d]=text;
+   localStorage.setItem("challengeReflections",JSON.stringify(r));
+ };
+ const loadActiveDay=()=>localStorage.getItem("activeDay")||"1";
+ const saveActiveDay=(d)=>localStorage.setItem("activeDay",d);
+ function areAllCheckboxesChecked() {
+   const allCheckboxes = document.querySelectorAll('.task-checkbox');
+   return allCheckboxes.length > 0 && [...allCheckboxes].every(cb => cb.checked);
+ }
+ const isDayComplete=(d)=>{
+   const p=JSON.parse(localStorage.getItem("challengeProgress"))||{},
+         dayTasks=p[d];
+   if(!dayTasks)return false;
+   return Object.keys(dayTasks).length===challengeData[d-1].tasks.length &&
+          Object.values(dayTasks).every(v=>v===true);
+ };
+
+ function updateUI(){
+   let totalDays = challengeData.length;
+   let activeDay=parseInt(loadActiveDay(),10);
+   for(let i=1;i<=totalDays;i++){
+     const step=progressBarContainer.querySelector(`[data-day="${i}"]`),
+           complete=isDayComplete(i);
+     if(step) {
+       if (complete) {
+         step.className="progress-step rounded-full flex items-center justify-center font-bold cursor-pointer progress-step-active";
+       } else if(i<activeDay){
+         step.className="progress-step rounded-full flex items-center justify-center font-bold cursor-pointer progress-step-incomplete";
+       } else {
+         step.className="progress-step rounded-full flex items-center justify-center font-bold cursor-pointer progress-step-inactive";
+       }
+     }
+   }
+   finishButton.disabled = !areAllCheckboxesChecked();
+   finishButton.classList.toggle("cursor-not-allowed",finishButton.disabled);
+   finishButton.classList.toggle("opacity-50",finishButton.disabled);
+ }
+
+ challengeData.forEach((day,index)=>{
+   const dayIndex=index+1;
+   const tab=document.createElement("button");
+   tab.className="day-tab px-4 py-2 rounded-lg text-sm sm:text-base inactive-tab";
+   tab.textContent=`День ${dayIndex}`;
+   tab.dataset.day=dayIndex;
+   tabsContainer.appendChild(tab);
+   const step=document.createElement("div");
+   step.className="progress-step rounded-full flex items-center justify-center font-bold cursor-pointer progress-step-inactive";
+   step.textContent=dayIndex;
+   step.dataset.day=dayIndex;
+   progressBarContainer.appendChild(step);
+   if(dayIndex<challengeData.length){
+     const line=document.createElement("div");
+     line.className="flex-1 h-1 bg-stone-300"; progressBarContainer.appendChild(line);
+   }
+   const content=document.createElement("div");
+   content.id=`day-${dayIndex}-content`;
+   content.className="day-card space-y-6 hidden-day";
+
+   const tasksHTML=day.tasks.map((t,ti)=>
+     `<div class="bg-stone-50 p-4 rounded-lg border-l-4 task-card-accent shadow-md transition-all hover:shadow-lg">
+        <h4 class="font-bold text-lg">${ti+1}. ${t.title}</h4>
+        <p class="text-stone-600 mt-1">${t.description}</p>
+        <p class="text-sm text-stone-500 mt-2"><strong>Почему это работает:</strong> ${t.why}</p>
+      </div>`).join('');
+   const checklistHTML=`<div class="mt-6 border-t pt-6">
+     <h4 class="font-bold text-lg text-center mb-4">Отметь свой прогресс</h4>
+     <div class="w-full checklist-progress-bar-background rounded-full h-2.5 mb-4 shadow-inner">
+       <div class="checklist-progress-bar-fill h-2.5 rounded-full" style="width:0%"></div>
+     </div>
+     <ul class="space-y-2 mt-2">
+       ${day.tasks.map((t,ti)=>`<li class="flex items-center">
+       <input type="checkbox" data-day="${dayIndex}" data-task="${ti}" class="task-checkbox h-5 w-5 rounded border-gray-300 accent-bg cursor-pointer">
+       <label class="ml-3 text-sm sm:text-base text-stone-700 cursor-pointer">${t.title}</label>
+       </li>`).join('')}
+     </ul>
+   </div>`;
+   const reflectionHTML=`<div class="mt-6 border-t pt-6">
+     <h4 class="font-bold text-lg text-center mb-4">Рефлексия дня</h4>
+     <textarea data-day="${dayIndex}" class="reflection-textarea w-full p-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#2463eb]" rows="4"></textarea>
+   </div>`;
+   const footerAuthor = `<div class="mt-8 text-center text-sm">
+     <a href="https://www.instagram.com/aleksandra.avb/"
+        target="_blank"
+        rel="noopener"
+        class="text-stone-400 hover:text-stone-500 transition-colors">
+        by aleksandra.avb
+     </a>
+   </div>`;
+
+   content.innerHTML=
+     `<div class="text-center"><h3 class="text-2xl font-bold accent-text">Миссия «${day.mission}»</h3><p>${day.goal}</p></div>
+      <p class="text-stone-700">${day.intro}</p>
+      <div class="mt-6 border-t pt-6 text-center space-y-3">
+        <p class="text-stone-600 italic">${day.quote}</p>
+        <p class="font-semibold accent-text bg-blue-50 p-3 rounded-lg">
+          <strong>Аффирмация дня:</strong> ${day.affirmation}
+        </p>
+      </div>
+      <div class="space-y-4">${tasksHTML}</div>
+      ${checklistHTML}
+      ${reflectionHTML}
+      ${footerAuthor}`;
+
+   contentContainer.appendChild(content);
+
+   if(dayIndex===challengeData.length){
+     const wrap=document.createElement("div");
+     wrap.className="w-full mt-6 flex justify-center";
+     wrap.appendChild(finishButton);
+     tabsContainer.appendChild(wrap);
+   }
+ });
+
+ const updateChecklistProgress=(card)=>{
+   const fill=card.querySelector(".checklist-progress-bar-fill");
+   const cbs=card.querySelectorAll(".task-checkbox");
+   const checked=card.querySelectorAll(".task-checkbox:checked").length;
+   const total=cbs.length;
+   fill.style.width=`${total?checked/total*100:0}%`;
+ };
+ contentContainer.addEventListener("change",(e)=>{
+   if(e.target.matches(".task-checkbox")){
+     saveProgress(e.target.dataset.day,e.target.dataset.task,e.target.checked);
+     updateChecklistProgress(e.target.closest(".day-card"));
+     updateUI();
+   }
+ });
+ contentContainer.addEventListener("input",(e)=>{
+   if(e.target.matches(".reflection-textarea")){
+     saveReflection(e.target.dataset.day,e.target.value);
+   }
+ });
+ finishButton.addEventListener("click",()=>{
+   if(!finishButton.disabled){
+     mainChallengeContainer.classList.add("hidden");
+     finalScreen.classList.remove("hidden");
+     window.scrollTo({top:0,behavior:"smooth"});
+   }
+ });
+ function showDay(d){
+   document.querySelectorAll(".day-tab").forEach(tab=>{
+     tab.classList.toggle("active-tab",tab.dataset.day==d);
+     tab.classList.toggle("inactive-tab",tab.dataset.day!=d);
+   });
+   document.querySelectorAll(".day-card").forEach(c=>{
+     c.classList.toggle("visible-day",c.id===`day-${d}-content`);
+     c.classList.toggle("hidden-day",c.id!==`day-${d}-content`);
+   });
+   saveActiveDay(d);
+   updateUI();
+ }
+ document.getElementById("challenge").addEventListener("click",(e)=>{
+   if(e.target.matches(".day-tab")||e.target.matches(".progress-step")) showDay(e.target.dataset.day);
+ });
+ const saved=JSON.parse(localStorage.getItem("challengeProgress"))||{};
+ const refs=JSON.parse(localStorage.getItem("challengeReflections"))||{};
+ for(let di=1;di<=challengeData.length;di++){
+   const dp=saved[di];
+   if(dp){
+     Object.keys(dp).forEach(ti=>{
+       const cb=document.querySelector(`input[data-day="${di}"][data-task="${ti}"]`);
+       if(cb) cb.checked=dp[ti];
+     });
+     const card=document.getElementById(`day-${di}-content`);
+     if(card) updateChecklistProgress(card);
+   }
+   if(refs[di]){
+     const ta=document.querySelector(`textarea[data-day="${di}"]`);
+     if(ta) ta.value=refs[di];
+   }
+ }
+ showDay(loadActiveDay());
+ updateUI();
+});
+</script>
+</body>
+</html>
